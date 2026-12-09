@@ -32,8 +32,6 @@ def analyze_sensitive_files(base_url: str, *, limit: int = 12) -> list[Assessmen
         if response.error or response.status_code != 200:
             continue
         body = (response.body_snippet or "").strip()
-        if len(body) < 16:
-            continue
         lowered = body.lower()
         indicators = [
             "password",
