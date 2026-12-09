@@ -10,6 +10,7 @@ from app.assessment.website.headers import analyze_headers
 from app.assessment.website.models import (
     AssessmentFinding,
     AssessmentStatus,
+    Severity,
     WebsiteAssessmentResult,
 )
 from app.assessment.website.sensitive_files import analyze_sensitive_files
@@ -56,7 +57,7 @@ class WebsiteSecurityAssessmentService:
                 AssessmentFinding(
                     check_name="base_fetch",
                     finding_description="Failed to fetch the target URL.",
-                    severity=AssessmentStatus.ERROR,  # type: ignore[arg-type]
+                    severity=Severity.ERROR,
                     evidence=[],
                     remediation_recommendation="Verify the target URL is reachable over HTTP or HTTPS.",
                     status=AssessmentStatus.ERROR,
