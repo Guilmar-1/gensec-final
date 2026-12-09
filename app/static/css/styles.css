@@ -1,0 +1,121 @@
+:root {
+  --bg: #0f172a;
+  --panel: #111827;
+  --panel-alt: #1f2937;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+  --accent: #38bdf8;
+  --border: #334155;
+  --error: #f87171;
+  --warn: #fbbf24;
+  --ok: #34d399;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: linear-gradient(180deg, var(--bg), #020617);
+  color: var(--text);
+}
+
+.container {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto;
+}
+
+.site-header {
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--border);
+  background: rgba(17, 24, 39, 0.75);
+  backdrop-filter: blur(8px);
+}
+
+.card {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(17, 24, 39, 0.92);
+}
+
+.assessment-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.assessment-form input,
+.assessment-form select,
+.assessment-form button {
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  color: var(--text);
+}
+
+.assessment-form button {
+  cursor: pointer;
+  background: var(--accent);
+  color: #082f49;
+  font-weight: 700;
+}
+
+.alert {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+}
+
+.alert-error {
+  background: rgba(248, 113, 113, 0.15);
+  border: 1px solid var(--error);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.75rem;
+}
+
+.summary-item,
+.history-item,
+.finding {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(31, 41, 55, 0.75);
+}
+
+.findings,
+.history-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.finding-high,
+.finding-critical,
+.finding-fail {
+  border-color: var(--error);
+}
+
+.finding-medium,
+.finding-warn {
+  border-color: var(--warn);
+}
+
+.finding-low,
+.finding-info,
+.finding-pass {
+  border-color: var(--ok);
+}
+
+.report-json {
+  overflow: auto;
+  padding: 1rem;
+  background: #020617;
+  border-radius: 10px;
+}

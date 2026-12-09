@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h2>Assessment Report</h2>
+  {% if error_message %}
+    <div class="alert alert-error">{{ error_message }}</div>
+  {% elif report %}
+    <p><strong>Assessment ID:</strong> {{ report.id }}</p>
+    <p><strong>Type:</strong> {{ report.assessment_type }}</p>
+    <p><strong>Target:</strong> {{ report.target_url }}</p>
+    <p><strong>Status:</strong> {{ report.status }}</p>
+    <p><strong>Created:</strong> {{ report.created_at }}</p>
+    <pre class="report-json">{{ report.report_json }}</pre>
+  {% endif %}
+</section>
+{% endblock %}

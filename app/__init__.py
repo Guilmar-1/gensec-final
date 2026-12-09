@@ -4,6 +4,7 @@ from app.config import Settings
 from app.db.connection import init_db
 from app.routes.home import home_bp
 from app.routes.website_assessment import website_assessment_bp
+from app.routes.vulnerability_assessment import vulnerability_assessment_bp
 
 
 def create_app() -> Flask:
@@ -20,5 +21,6 @@ def create_app() -> Flask:
 
     app.register_blueprint(home_bp)
     app.register_blueprint(website_assessment_bp)
+    app.register_blueprint(vulnerability_assessment_bp)
 
     return app

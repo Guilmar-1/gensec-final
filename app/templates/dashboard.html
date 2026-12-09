@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h2>Start an Assessment</h2>
+  <form method="post" action="{{ url_for('home.start_assessment') }}" class="assessment-form">
+    <label for="target_url">Website URL</label>
+    <input
+      id="target_url"
+      name="target_url"
+      type="url"
+      placeholder="https://example.com"
+      required
+      value="{{ request.form.get('target_url', '') if request else '' }}"
+    >
+
+    <label for="assessment_type">Assessment Type</label>
+    <select id="assessment_type" name="assessment_type">
+      <option value="website">Website Security Assessment</option>
+      <option value="vulnerability">Vulnerability Assessment</option>
+    </select>
+
+    <button type="submit">Start Security Assessment</button>
+  </form>
+
+  {% if error_message %}
+    <div class="alert alert-error">{{ error_message }}</div>
+  {% endif %}
+</section>
+
+{% if result %}
+<section class="card">
+  <h2>Latest Assessment Result</h2>
+  <p><strong>Target:</strong> {{ result.target_url }}</p>
+  <p><strong>Completed:</strong> {{ result.completed_at }}</p>
+
+  <div class="summary-grid">
+    {% for key, value in result.summary.items() %}
+      <div class="summary-item"><span>{{ key }}</span><strong>{{ value }}</strong></div>
+    {% endfor %}
+  </div>
+
+  <h3>Findings</h3>
+  {% if result.findings %}
+    <div class="findings">
+      {% for finding in result.findings %}
+        <article class="finding finding-{{ finding.severity.value }}">
+          <h4>{{ finding.finding_name if finding.finding_name is defined else finding.check_name }}</h4>
+          <p>{{ finding.description if finding.description is defined else finding.finding_description }}</p>
+          <p><strong>Severity:</strong> {{ finding.severity.value if finding.severity is defined else finding.severity }}</p>
+          <p><strong>Remediation:</strong> {{ finding.remediation_recommendation }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No findings were reported.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Assessment History</h2>
+  {% if history %}
+    <div class="history-list">
+      {% for item in history %}
+        <article class="history-item">
+          <div>
+            <h3>{{ item.assessment_type|capitalize }} assessment</h3>
+            <p>{{ item.target_url }}</p>
+            <p>Status: {{ item.status }}</p>
+            <p>Created: {{ item.created_at }}</p>
+          </div>
+          <div>
+            <a href="{{ url_for('home.view_assessment', assessment_id=item.id) }}">View report</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No assessments have been run yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
