@@ -3,6 +3,7 @@ from flask import Flask
 from app.config import Settings
 from app.db.connection import init_db
 from app.routes.home import home_bp
+from app.routes.website_assessment import website_assessment_bp
 
 
 def create_app() -> Flask:
@@ -18,5 +19,6 @@ def create_app() -> Flask:
     init_db(app)
 
     app.register_blueprint(home_bp)
+    app.register_blueprint(website_assessment_bp)
 
     return app

@@ -19,6 +19,21 @@ class Settings(BaseSettings):
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
     flask_debug: bool = Field(default=False, alias="FLASK_DEBUG")
 
+    website_request_timeout_connect: float = Field(
+        default=5.0, alias="WEBSITE_REQUEST_TIMEOUT_CONNECT"
+    )
+    website_request_timeout_read: float = Field(
+        default=10.0, alias="WEBSITE_REQUEST_TIMEOUT_READ"
+    )
+    website_max_redirects: int = Field(default=3, alias="WEBSITE_MAX_REDIRECTS")
+    website_expiry_warning_days: int = Field(default=30, alias="WEBSITE_EXPIRY_WARNING_DAYS")
+    website_user_agent: str = Field(
+        default="DefensiveSecurityIntelligence/1.0 (+passive-assessment)",
+        alias="WEBSITE_USER_AGENT",
+    )
+    website_max_response_size: int = Field(default=65536, alias="WEBSITE_MAX_RESPONSE_SIZE")
+    website_sensitive_path_limit: int = Field(default=12, alias="WEBSITE_SENSITIVE_PATH_LIMIT")
+
     def database_path_obj(self) -> Path:
         """Return the database path as a Path object."""
         return Path(self.database_path)
