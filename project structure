@@ -1,0 +1,48 @@
+final/
+├── app.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── .env.example
+├── pyproject.toml
+├── screencast_url.txt
+├── data/
+│   └── .gitkeep
+├── instance/
+│   └── .gitkeep
+├── app/
+│   ├── __init__.py
+│   ├── config.py
+│   ├── extensions.py
+│   ├── models/
+│   │   ├── __init__.py
+│   │   └── asset.py
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   └── home.py
+│   ├── db/
+│   │   ├── __init__.py
+│   │   ├── connection.py
+│   │   └── repository.py
+│   ├── services/
+│   │   ├── __init__.py
+│   │   └── asset_service.py
+│   └── utils/
+│       ├── __init__.py
+│       └── errors.py
+├── mcp/
+│   ├── __init__.py
+│   ├── client/
+│   │   ├── __init__.py
+│   │   └── placeholder.py
+│   └── servers/
+│       ├── __init__.py
+│       └── placeholder_server.py
+├── skills/
+│   ├── __init__.py
+│   └── placeholder_skill.py
+└── tests/
+    ├── __init__.py
+    ├── test_config.py
+    ├── test_db.py
+    └── test_home_route.py

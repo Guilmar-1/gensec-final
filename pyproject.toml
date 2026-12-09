@@ -1,7 +1,19 @@
 [project]
 name = "final"
 version = "0.1.0"
-requires-python = ">=3.12"
+description = "A defensive security intelligence and asset assessment foundation."
+requires-python = ">=3.13"
 dependencies = [
-    "aider-chat>=0.86.2",
+    "Flask>=3.0.0",
+    "pydantic>=2.7.0",
+    "python-dotenv>=1.0.1",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
