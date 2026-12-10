@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fast_agent import FastAgent
 from fast_agent.agents import AgentConfig
-from fast_agent.mcp import MCPServerDeclaration
+from fast_agent.mcp.server_declaration import MCPServerDeclaration
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PYTHON_COMMAND = PROJECT_ROOT / ".venv" / "bin" / "python"
