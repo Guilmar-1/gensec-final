@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from dotenv import load_dotenv
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Load environment variables from .env if present.
@@ -41,6 +41,17 @@ class Settings(BaseSettings):
     nuclei_timeout: float = Field(default=30.0, alias="NUCLEI_TIMEOUT")
     nvd_api_key: str = Field(default="", alias="NVD_API_KEY")
     allow_active_scan: bool = Field(default=False, alias="ALLOW_ACTIVE_SCAN")
+
+    @field_validator("nuclei_templates", mode="before")
+    @classmethod
+    def _parse_nuclei_templates(cls, value):
+        if value is None or value == "":
+            return []
+        if isinstance(value, str):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        if isinstance(value, list):
+            return [str(item).strip() for item in value if str(item).strip()]
+        return value
 
     def database_path_obj(self) -> Path:
         """Return the database path as a Path object."""

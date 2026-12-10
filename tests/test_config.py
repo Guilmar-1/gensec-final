@@ -1,7 +1,26 @@
 from app.config import Settings
 
 
-def test_settings_defaults():
+def test_settings_defaults(monkeypatch):
+    monkeypatch.delenv("APP_NAME", raising=False)
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    monkeypatch.delenv("DATABASE_PATH", raising=False)
+    monkeypatch.delenv("LOG_LEVEL", raising=False)
+    monkeypatch.delenv("FLASK_DEBUG", raising=False)
+    monkeypatch.delenv("WEBSITE_REQUEST_TIMEOUT_CONNECT", raising=False)
+    monkeypatch.delenv("WEBSITE_REQUEST_TIMEOUT_READ", raising=False)
+    monkeypatch.delenv("WEBSITE_MAX_REDIRECTS", raising=False)
+    monkeypatch.delenv("WEBSITE_EXPIRY_WARNING_DAYS", raising=False)
+    monkeypatch.delenv("WEBSITE_USER_AGENT", raising=False)
+    monkeypatch.delenv("WEBSITE_MAX_RESPONSE_SIZE", raising=False)
+    monkeypatch.delenv("WEBSITE_SENSITIVE_PATH_LIMIT", raising=False)
+    monkeypatch.delenv("ZAP_API_BASE_URL", raising=False)
+    monkeypatch.delenv("ZAP_API_KEY", raising=False)
+    monkeypatch.delenv("NUCLEI_TEMPLATES", raising=False)
+    monkeypatch.delenv("NUCLEI_TIMEOUT", raising=False)
+    monkeypatch.delenv("NVD_API_KEY", raising=False)
+    monkeypatch.delenv("ALLOW_ACTIVE_SCAN", raising=False)
+
     settings = Settings(_env_file=None)
     assert settings.app_name == "defensive-security-intelligence"
     assert settings.database_path == "instance/app.db"

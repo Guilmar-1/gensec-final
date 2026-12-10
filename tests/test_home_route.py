@@ -52,7 +52,7 @@ def test_dashboard_submission_and_history(monkeypatch):
 
     monkeypatch.setattr("app.routes.home.WebsiteSecurityAssessmentService", DummyService)
 
-    response = client.post("/", data={"target_url": "https://example.com", "assessment_type": "website"})
+    response = client.post("/assessment", data={"target_url": "https://example.com", "assessment_type": "website"})
     assert response.status_code == 200
     assert b"https://example.com" in response.data
     assert b"Assessment History" in response.data
