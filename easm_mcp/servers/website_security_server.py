@@ -54,8 +54,8 @@ def get_server_info() -> dict[str, Any]:
     return {
         "server_name": SERVER_NAME,
         "description": (
-            "Passive defensive EASM website security server that assesses headers, "
-            "cookies, technology hints, directory listing exposure, sensitive files, "
+            "This server provides passive website security assessment capabilities for defensive EASM. "
+            "It assesses headers, cookies, technology hints, directory listing exposure, sensitive files, "
             "and SSL posture using the existing website assessment service."
         ),
         "capabilities": [

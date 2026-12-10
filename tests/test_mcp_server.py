@@ -28,7 +28,7 @@ def test_assess_website_security_returns_json_compatible_result(monkeypatch):
     service_mock = MagicMock()
     service_mock.assess = assess_mock
     monkeypatch.setattr(
-        "mcp.servers.website_security_server.WebsiteSecurityAssessmentService",
+        "easm_mcp.servers.website_security_server.WebsiteSecurityAssessmentService",
         MagicMock(return_value=service_mock),
     )
 
@@ -52,7 +52,7 @@ def test_assess_website_security_handles_value_error(monkeypatch):
     service_mock = MagicMock()
     service_mock.assess.side_effect = ValueError("invalid url")
     monkeypatch.setattr(
-        "mcp.servers.website_security_server.WebsiteSecurityAssessmentService",
+        "easm_mcp.servers.website_security_server.WebsiteSecurityAssessmentService",
         MagicMock(return_value=service_mock),
     )
 
@@ -67,7 +67,7 @@ def test_assess_website_security_handles_unexpected_error(monkeypatch):
     service_mock = MagicMock()
     service_mock.assess.side_effect = RuntimeError("boom")
     monkeypatch.setattr(
-        "mcp.servers.website_security_server.WebsiteSecurityAssessmentService",
+        "easm_mcp.servers.website_security_server.WebsiteSecurityAssessmentService",
         MagicMock(return_value=service_mock),
     )
 
