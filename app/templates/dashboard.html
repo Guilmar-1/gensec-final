@@ -18,6 +18,7 @@
     <select id="assessment_type" name="assessment_type">
       <option value="website">Website Security Assessment</option>
       <option value="vulnerability">Vulnerability Assessment</option>
+      <option value="ai">AI-Powered Website Assessment</option>
     </select>
 
     <button type="submit">Start Security Assessment</button>
@@ -27,6 +28,13 @@
     <div class="alert alert-error">{{ error_message }}</div>
   {% endif %}
 </section>
+
+{% if ai_report %}
+<section class="card">
+  <h2>AI-Powered Website Assessment</h2>
+  <pre class="report-json">{{ ai_report }}</pre>
+</section>
+{% endif %}
 
 {% if result %}
 <section class="card">

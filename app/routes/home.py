@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 from datetime import datetime
-from pathlib import Path
 
-from flask import Blueprint, current_app, render_template, request, url_for
+from flask import Blueprint, render_template, request
 
+from agent.easm_website_security_agent import run_agent
 from app.assessment.website.models import WebsiteAssessmentRequest
 from app.assessment.website.service import WebsiteSecurityAssessmentService
 from app.assessment.vulnerability.models import VulnerabilityAssessmentRequest
@@ -50,6 +50,32 @@ def start_assessment():
             allow_active_scan=settings.allow_active_scan,
         )
         result = service.assess(VulnerabilityAssessmentRequest(target_url=target_url))
+        report_data = result.model_dump()
+        summary = result.summary
+        error_message = None
+    elif assessment_type == "ai":
+        try:
+            report_text = _run_ai_assessment(target_url)
+            result = None
+            report_data = {
+                "target_url": target_url,
+                "report": report_text,
+                "assessment_type": "ai",
+            }
+            summary = {"pass": 0, "warn": 0, "fail": 0, "error": 0}
+        except Exception:
+            history = _load_assessment_history()
+            return (
+                render_template(
+                    "dashboard.html",
+                    history=history,
+                    error_message=(
+                        "AI assessment failed. Please try again later or use a standard "
+                        "website assessment."
+                    ),
+                ),
+                500,
+            )
     else:
         service = WebsiteSecurityAssessmentService(
             timeout_connect=settings.website_request_timeout_connect,
@@ -61,17 +87,25 @@ def start_assessment():
             sensitive_path_limit=settings.website_sensitive_path_limit,
         )
         result = service.assess(target_url)
+        report_data = result.model_dump()
+        summary = result.summary
 
     _store_assessment_history(
         assessment_type=assessment_type,
         target_url=target_url,
         status="completed",
-        summary=result.summary,
-        report_data=result.model_dump(),
+        summary=summary,
+        report_data=report_data,
     )
 
     history = _load_assessment_history()
-    return render_template("dashboard.html", result=result, history=history, completed=True)
+    return render_template(
+        "dashboard.html",
+        result=result,
+        ai_report=report_data["report"] if assessment_type == "ai" else None,
+        history=history,
+        completed=True,
+    )
 
 
 @home_bp.get("/assessment/<int:assessment_id>")
@@ -81,6 +115,12 @@ def view_assessment(assessment_id: int):
         return render_template("assessment_report.html", report=None, error_message="Report not found."), 404
 
     return render_template("assessment_report.html", report=row)
+
+
+def _run_ai_assessment(target_url: str) -> str:
+    import asyncio
+
+    return asyncio.run(run_agent(target_url))
 
 
 def _load_assessment_history() -> list[dict]:

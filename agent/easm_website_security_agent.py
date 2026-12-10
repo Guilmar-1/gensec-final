@@ -30,7 +30,7 @@ def build_agent() -> FastAgent:
     return agent
 
 
-async def run_agent(target_url: str | None = None) -> int:
+async def run_agent(target_url: str | None = None) -> str:
     agent = build_agent()
 
     async with agent.run(environment=None) as app:
@@ -42,10 +42,11 @@ async def run_agent(target_url: str | None = None) -> int:
             )
             result = await app.send(prompt, agent_name="default")
             print(result)
-        else:
-            print("Interactive agent session started. Use the agent prompt to continue.")
+            return str(result)
 
-    return 0
+        message = "Interactive agent session started. Use the agent prompt to continue."
+        print(message)
+        return message
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -63,7 +64,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return asyncio.run(run_agent(args.target_url))
+    asyncio.run(run_agent(args.target_url))
+    return 0
 
 
 if __name__ == "__main__":
