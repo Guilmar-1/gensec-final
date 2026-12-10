@@ -5,7 +5,6 @@ import asyncio
 from pathlib import Path
 
 from fast_agent import FastAgent
-from fast_agent.agents import AgentConfig
 from fast_agent.mcp.server_declaration import MCPServerDeclaration
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +15,8 @@ SKILL_PATH = PROJECT_ROOT / "skills" / "website-security-assessment" / "SKILL.md
 
 def build_agent() -> FastAgent:
     agent = FastAgent("easm-website-security")
-    agent.agent(
+
+    @agent.agent(
         name="default",
         instruction=SKILL_PATH.read_text(encoding="utf-8"),
         servers=[
@@ -29,6 +29,11 @@ def build_agent() -> FastAgent:
         skills=[str(SKILL_PATH)],
         model="default",
     )
+    def default_agent():
+        """Register the default EASM website security agent."""
+        return None
+
+    _ = default_agent
     return agent
 
 
