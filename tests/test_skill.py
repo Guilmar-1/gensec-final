@@ -9,6 +9,11 @@ def _load_registry() -> SkillRegistry:
 
 
 def _get_skill(registry: SkillRegistry, name: str):
+    if isinstance(registry, list):
+        for skill in registry:
+            if getattr(skill, "name", None) == name:
+                return skill
+
     if hasattr(registry, "get"):
         try:
             return registry.get(name)
