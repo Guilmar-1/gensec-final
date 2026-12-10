@@ -10,7 +10,7 @@ from typing import Any
 from fastmcp.client import Client, StdioTransport
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-SERVER_SCRIPT = PROJECT_ROOT / "easm_mcp" / "servers" / "website_security_server.py"
+SERVER_MODULE = "easm_mcp.servers.website_security_server"
 PYTHON_COMMAND = PROJECT_ROOT / ".venv" / "bin" / "python"
 
 
@@ -31,13 +31,9 @@ async def run_client(target_url: str | None = None) -> int:
         print(f"Error: Python interpreter not found at {PYTHON_COMMAND}", file=sys.stderr)
         return 1
 
-    if not SERVER_SCRIPT.exists():
-        print(f"Error: server script not found at {SERVER_SCRIPT}", file=sys.stderr)
-        return 1
-
     transport = StdioTransport(
         command=str(PYTHON_COMMAND),
-        args=[str(SERVER_SCRIPT)],
+        args=["-m", SERVER_MODULE],
         cwd=str(PROJECT_ROOT),
     )
 

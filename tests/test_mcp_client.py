@@ -40,7 +40,6 @@ class FailingClient(DummyClient):
 def test_run_client_lists_tools_and_calls_server_info(monkeypatch, capsys):
     monkeypatch.setattr(client_mod, "Client", DummyClient)
     monkeypatch.setattr(client_mod.PYTHON_COMMAND.__class__, "exists", lambda self: True)
-    monkeypatch.setattr(client_mod.SERVER_SCRIPT.__class__, "exists", lambda self: True)
 
     exit_code = asyncio.run(client_mod.run_client())
 
@@ -56,7 +55,6 @@ def test_run_client_calls_assessment_when_url_is_provided(monkeypatch, capsys):
     dummy_client = DummyClient(None)
     monkeypatch.setattr(client_mod, "Client", lambda transport: dummy_client)
     monkeypatch.setattr(client_mod.PYTHON_COMMAND.__class__, "exists", lambda self: True)
-    monkeypatch.setattr(client_mod.SERVER_SCRIPT.__class__, "exists", lambda self: True)
 
     exit_code = asyncio.run(client_mod.run_client("https://example.com"))
 
@@ -72,7 +70,6 @@ def test_run_client_calls_assessment_when_url_is_provided(monkeypatch, capsys):
 def test_run_client_handles_connection_error(monkeypatch, capsys):
     monkeypatch.setattr(client_mod, "Client", FailingClient)
     monkeypatch.setattr(client_mod.PYTHON_COMMAND.__class__, "exists", lambda self: True)
-    monkeypatch.setattr(client_mod.SERVER_SCRIPT.__class__, "exists", lambda self: True)
 
     exit_code = asyncio.run(client_mod.run_client())
 
