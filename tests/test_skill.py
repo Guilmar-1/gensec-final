@@ -5,7 +5,7 @@ from fast_agent.skills import SkillRegistry
 
 def _load_registry() -> SkillRegistry:
     skills_dir = Path(__file__).resolve().parents[1] / "skills"
-    return SkillRegistry.load_from_directory(skills_dir)
+    return SkillRegistry.load_directory(skills_dir)
 
 
 def _get_skill(registry: SkillRegistry, name: str):
