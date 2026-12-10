@@ -19,7 +19,6 @@ def build_agent() -> FastAgent:
     agent.agent(
         name="default",
         instruction=SKILL_PATH.read_text(encoding="utf-8"),
-        description="Minimal EASM agent for authorized passive website security assessments.",
         servers=[
             MCPServerDeclaration(
                 target=f"{PYTHON_COMMAND} -m {SERVER_MODULE}",
