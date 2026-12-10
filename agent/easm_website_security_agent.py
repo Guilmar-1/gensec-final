@@ -5,7 +5,6 @@ import asyncio
 from pathlib import Path
 
 from fast_agent import FastAgent
-from fast_agent.mcp.server_declaration import MCPServerDeclaration
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PYTHON_COMMAND = PROJECT_ROOT / ".venv" / "bin" / "python"
@@ -19,13 +18,7 @@ def build_agent() -> FastAgent:
     @agent.agent(
         name="default",
         instruction=SKILL_PATH.read_text(encoding="utf-8"),
-        servers=[
-            MCPServerDeclaration(
-                target=f"{PYTHON_COMMAND} -m {SERVER_MODULE}",
-                name="website-security-server",
-                description="Passive website security assessment MCP server",
-            )
-        ],
+        servers=["website-security-server"],
         skills=[str(SKILL_PATH)],
         model="default",
     )
