@@ -67,11 +67,11 @@ def test_run_agent_passes_target_url_prompt(monkeypatch, capsys):
     assert exit_code == 0
     assert "agent response" in captured.out
     assert dummy_agent.run_context.called_with["kwargs"] == {"environment": None}
-    dummy_agent.app.send.assert_awaited_once()
-    prompt, = dummy_agent.app.send.await_args.args
+    dummy_agent.run_context.app.send.assert_awaited_once()
+    prompt, = dummy_agent.run_context.app.send.await_args.args
     assert "assess_website_security" in prompt
     assert "https://example.com" in prompt
-    assert dummy_agent.app.send.await_args.kwargs == {"agent_name": "default"}
+    assert dummy_agent.run_context.app.send.await_args.kwargs == {"agent_name": "default"}
 
 
 def test_run_agent_without_target_url(monkeypatch, capsys):
@@ -84,4 +84,4 @@ def test_run_agent_without_target_url(monkeypatch, capsys):
     assert exit_code == 0
     assert "Interactive agent session started" in captured.out
     assert dummy_agent.run_context.called_with["kwargs"] == {"environment": None}
-    dummy_agent.app.send.assert_not_called()
+    dummy_agent.run_context.app.send.assert_not_called()
