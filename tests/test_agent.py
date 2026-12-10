@@ -60,12 +60,10 @@ def test_build_agent_configures_skill_and_mcp_server(monkeypatch):
     config = agent.agent_calls[0]
 
     assert config["name"] == "default"
-    assert config["model"] == "default"
+    assert config["model"] == "gpt-5.5"
     assert config["skills"] == [str(agent_mod.SKILL_PATH)]
     assert "assess_website_security" in config["instruction"]
-    assert config["servers"][0].name == "website-security-server"
-    assert config["servers"][0].description == "Passive website security assessment MCP server"
-    assert config["servers"][0].target == f"{agent_mod.PYTHON_COMMAND} -m {agent_mod.SERVER_MODULE}"
+    assert config["servers"][0] == "website-security-server"
     assert len(agent.registered) == 1
 
 

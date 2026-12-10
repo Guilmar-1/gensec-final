@@ -20,7 +20,7 @@ def build_agent() -> FastAgent:
         instruction=SKILL_PATH.read_text(encoding="utf-8"),
         servers=["website-security-server"],
         skills=[str(SKILL_PATH)],
-        model="default",
+        model="gpt-5.5",
     )
     def default_agent():
         """Register the default EASM website security agent."""
