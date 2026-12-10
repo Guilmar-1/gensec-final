@@ -35,22 +35,19 @@ def build_agent() -> FastAgent:
 
 async def run_agent(target_url: str | None = None) -> int:
     agent = build_agent()
-    if target_url:
-        result = await agent.run(
-            environment={
-                "target_url": target_url,
-                "prompt": (
-                    "Using the assess_website_security tool, perform an authorized passive "
-                    f"website security assessment for {target_url}. Provide a report with an "
-                    "executive summary, prioritized findings, recommendations, and limitations."
-                ),
-            }
-        )
-    else:
-        result = await agent.run(environment=None)
 
-    if result is not None:
-        print(result)
+    async with agent.run(environment=None) as app:
+        if target_url:
+            prompt = (
+                "Using the assess_website_security tool, perform an authorized passive "
+                f"website security assessment for {target_url}. Provide a report with an "
+                "executive summary, prioritized findings, recommendations, and limitations."
+            )
+            result = await app.send(prompt, agent_name="default")
+            print(result)
+        else:
+            print("Interactive agent session started. Use the agent prompt to continue.")
+
     return 0
 
 

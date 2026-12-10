@@ -10,11 +10,33 @@ class DummyFastAgent:
         self.name = name
         self.config_path = config_path
         self.agent_calls = []
-        self.run = AsyncMock(return_value={"ok": True, "result": {"status": "done"}})
+        self.run_context = DummyRunContext()
+        self.run = self.run_context
 
     def agent(self, **kwargs):
         self.agent_calls.append(kwargs)
         return kwargs
+
+
+class DummyApp:
+    def __init__(self):
+        self.send = AsyncMock(return_value="agent response")
+
+
+class DummyRunContext:
+    def __init__(self):
+        self.called_with = None
+        self.app = DummyApp()
+
+    def __call__(self, *args, **kwargs):
+        self.called_with = {"args": args, "kwargs": kwargs}
+        return self
+
+    async def __aenter__(self):
+        return self.app
+
+    async def __aexit__(self, exc_type, exc, tb):
+        return False
 
 
 def test_build_agent_configures_skill_and_mcp_server(monkeypatch):
@@ -35,24 +57,31 @@ def test_build_agent_configures_skill_and_mcp_server(monkeypatch):
     assert config["servers"][0].target == f"{agent_mod.PYTHON_COMMAND} -m {agent_mod.SERVER_MODULE}"
 
 
-def test_run_agent_passes_target_url_prompt(monkeypatch):
+def test_run_agent_passes_target_url_prompt(monkeypatch, capsys):
     dummy_agent = DummyFastAgent("easm-website-security")
     monkeypatch.setattr(agent_mod, "build_agent", lambda: dummy_agent)
 
     exit_code = agent_mod.main(["https://example.com"])
 
+    captured = capsys.readouterr()
     assert exit_code == 0
-    dummy_agent.run.assert_awaited_once()
-    kwargs = dummy_agent.run.await_args.kwargs
-    assert kwargs["environment"]["target_url"] == "https://example.com"
-    assert "assess_website_security" in kwargs["environment"]["prompt"]
+    assert "agent response" in captured.out
+    assert dummy_agent.run_context.called_with["kwargs"] == {"environment": None}
+    dummy_agent.app.send.assert_awaited_once()
+    prompt, = dummy_agent.app.send.await_args.args
+    assert "assess_website_security" in prompt
+    assert "https://example.com" in prompt
+    assert dummy_agent.app.send.await_args.kwargs == {"agent_name": "default"}
 
 
-def test_run_agent_without_target_url(monkeypatch):
+def test_run_agent_without_target_url(monkeypatch, capsys):
     dummy_agent = DummyFastAgent("easm-website-security")
     monkeypatch.setattr(agent_mod, "build_agent", lambda: dummy_agent)
 
     exit_code = agent_mod.main([])
 
+    captured = capsys.readouterr()
     assert exit_code == 0
-    dummy_agent.run.assert_awaited_once_with(environment=None)
+    assert "Interactive agent session started" in captured.out
+    assert dummy_agent.run_context.called_with["kwargs"] == {"environment": None}
+    dummy_agent.app.send.assert_not_called()
