@@ -22,11 +22,7 @@ def build_agent() -> FastAgent:
         description="Minimal EASM agent for authorized passive website security assessments.",
         servers=[
             MCPServerDeclaration(
-                target=[
-                    str(PYTHON_COMMAND),
-                    "-m",
-                    SERVER_MODULE,
-                ],
+                target=f"{PYTHON_COMMAND} -m {SERVER_MODULE}",
                 name="website-security-server",
                 description="Passive website security assessment MCP server",
             )

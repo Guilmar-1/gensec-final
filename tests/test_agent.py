@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock
 
 import agent.easm_website_security_agent as agent_mod
 
@@ -33,11 +32,7 @@ def test_build_agent_configures_skill_and_mcp_server(monkeypatch):
     assert "assess_website_security" in config["instruction"]
     assert config["servers"][0].name == "website-security-server"
     assert config["servers"][0].description == "Passive website security assessment MCP server"
-    assert config["servers"][0].target == [
-        str(agent_mod.PYTHON_COMMAND),
-        "-m",
-        agent_mod.SERVER_MODULE,
-    ]
+    assert config["servers"][0].target == f"{agent_mod.PYTHON_COMMAND} -m {agent_mod.SERVER_MODULE}"
 
 
 def test_run_agent_passes_target_url_prompt(monkeypatch):
