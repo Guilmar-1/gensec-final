@@ -1,8 +1,9 @@
 from pathlib import Path
+from typing import Annotated
 
 from dotenv import load_dotenv
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # Load environment variables from .env if present.
 load_dotenv()
@@ -37,7 +38,9 @@ class Settings(BaseSettings):
     zap_api_base_url: str = Field(default="http://127.0.0.1:8080", alias="ZAP_API_BASE_URL")
     zap_api_key: str = Field(default="", alias="ZAP_API_KEY")
 
-    nuclei_templates: list[str] = Field(default_factory=list, alias="NUCLEI_TEMPLATES")
+    nuclei_templates: Annotated[list[str], NoDecode] = Field(
+        default_factory=list, alias="NUCLEI_TEMPLATES"
+    )
     nuclei_timeout: float = Field(default=30.0, alias="NUCLEI_TIMEOUT")
     nvd_api_key: str = Field(default="", alias="NVD_API_KEY")
     allow_active_scan: bool = Field(default=False, alias="ALLOW_ACTIVE_SCAN")
