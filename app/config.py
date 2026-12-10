@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     website_max_response_size: int = Field(default=65536, alias="WEBSITE_MAX_RESPONSE_SIZE")
     website_sensitive_path_limit: int = Field(default=12, alias="WEBSITE_SENSITIVE_PATH_LIMIT")
 
+    zap_api_base_url: str = Field(default="http://127.0.0.1:8080", alias="ZAP_API_BASE_URL")
+    zap_api_key: str = Field(default="", alias="ZAP_API_KEY")
+
     def database_path_obj(self) -> Path:
         """Return the database path as a Path object."""
         return Path(self.database_path)
