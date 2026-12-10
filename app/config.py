@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     zap_api_base_url: str = Field(default="http://127.0.0.1:8080", alias="ZAP_API_BASE_URL")
     zap_api_key: str = Field(default="", alias="ZAP_API_KEY")
 
+    nuclei_templates: list[str] = Field(default_factory=list, alias="NUCLEI_TEMPLATES")
+    nuclei_timeout: float = Field(default=30.0, alias="NUCLEI_TIMEOUT")
+    nvd_api_key: str = Field(default="", alias="NVD_API_KEY")
+    allow_active_scan: bool = Field(default=False, alias="ALLOW_ACTIVE_SCAN")
+
     def database_path_obj(self) -> Path:
         """Return the database path as a Path object."""
         return Path(self.database_path)
