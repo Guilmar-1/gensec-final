@@ -1,1 +1,1 @@
-# MCP client package placeholder.
+"""Client utilities for the EASM MCP project."""
