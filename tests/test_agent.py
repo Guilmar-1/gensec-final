@@ -1,8 +1,7 @@
 from __future__ import annotations
 
+import asyncio
 from unittest.mock import AsyncMock
-
-import pytest
 
 import agent.easm_website_security_agent as agent_mod
 
@@ -69,12 +68,11 @@ def test_build_agent_configures_skill_and_mcp_server(monkeypatch):
     assert len(agent.registered) == 1
 
 
-@pytest.mark.asyncio
-async def test_run_agent_returns_generated_report(monkeypatch, capsys):
+def test_run_agent_returns_generated_report(monkeypatch, capsys):
     dummy_agent = DummyFastAgent("easm-website-security")
     monkeypatch.setattr(agent_mod, "build_agent", lambda: dummy_agent)
 
-    result = await agent_mod.run_agent("https://example.com")
+    result = asyncio.run(agent_mod.run_agent("https://example.com"))
 
     captured = capsys.readouterr()
     assert result == "agent response"
