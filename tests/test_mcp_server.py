@@ -3,7 +3,7 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 from app.assessment.website.models import AssessmentStatus, Severity, WebsiteAssessmentResult
-from mcp.servers.website_security_server import SERVER_NAME, get_server_info, assess_website_security
+from easm_mcp.servers.website_security_server import SERVER_NAME, get_server_info, assess_website_security
 
 
 def test_get_server_info():
