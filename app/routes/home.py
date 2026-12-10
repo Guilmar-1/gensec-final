@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 from datetime import datetime
 
 from flask import Blueprint, render_template, request
@@ -52,7 +53,6 @@ def start_assessment():
         result = service.assess(VulnerabilityAssessmentRequest(target_url=target_url))
         report_data = result.model_dump()
         summary = result.summary
-        error_message = None
     elif assessment_type == "ai":
         try:
             report_text = _run_ai_assessment(target_url)
@@ -114,7 +114,8 @@ def view_assessment(assessment_id: int):
     if row is None:
         return render_template("assessment_report.html", report=None, error_message="Report not found."), 404
 
-    return render_template("assessment_report.html", report=row)
+    display_report = _prepare_display_report(row)
+    return render_template("assessment_report.html", report=display_report)
 
 
 def _run_ai_assessment(target_url: str) -> str:
@@ -142,7 +143,7 @@ def _load_assessment_history() -> list[dict]:
                 "assessment_type": row["assessment_type"],
                 "target_url": row["target_url"],
                 "status": row["status"],
-                "summary": row["summary"],
+                "summary": _safe_parse_literal(row["summary"]),
                 "created_at": row["created_at"],
             }
         )
@@ -166,10 +167,38 @@ def _get_assessment_row(assessment_id: int):
         "assessment_type": row["assessment_type"],
         "target_url": row["target_url"],
         "status": row["status"],
-        "summary": row["summary"],
+        "summary": _safe_parse_literal(row["summary"]),
         "created_at": row["created_at"],
-        "report_json": row["report_json"],
+        "report_json": _safe_parse_literal(row["report_json"]),
     }
+
+
+def _prepare_display_report(row: dict) -> dict:
+    report_json = row.get("report_json")
+
+    if row.get("assessment_type") == "ai":
+        report_text = ""
+        if isinstance(report_json, dict):
+            report_text = str(report_json.get("report", ""))
+        elif isinstance(report_json, str):
+            report_text = report_json
+        return {**row, "report_text": report_text}
+
+    return row
+
+
+def _safe_parse_literal(value):
+    if value is None:
+        return None
+    if isinstance(value, (dict, list, int, float, bool)):
+        return value
+    if not isinstance(value, str):
+        return value
+
+    try:
+        return ast.literal_eval(value)
+    except (ValueError, SyntaxError):
+        return value
 
 
 def _store_assessment_history(

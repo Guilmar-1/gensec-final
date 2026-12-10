@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from app import create_app
 
 
@@ -56,3 +58,41 @@ def test_dashboard_submission_and_history(monkeypatch):
     assert response.status_code == 200
     assert b"https://example.com" in response.data
     assert b"Assessment History" in response.data
+
+
+def test_ai_assessment_submission_saves_and_displays_report(monkeypatch):
+    app = create_app()
+    client = app.test_client()
+
+    monkeypatch.setattr("app.routes.home._run_ai_assessment", lambda target_url: f"AI report text for {target_url}")
+
+    response = client.post("/assessment", data={"target_url": "https://example.com", "assessment_type": "ai"})
+    assert response.status_code == 200
+    assert b"AI report text for https://example.com" in response.data
+    assert b"Assessment History" in response.data
+
+    with app.app_context():
+        from app.db.connection import get_db
+
+        db = get_db()
+        row = db.execute(
+            "SELECT assessment_type, target_url, report_json FROM assessments ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+
+    assert row["assessment_type"] == "ai"
+    assert row["target_url"] == "https://example.com"
+    assert "AI report text for https://example.com" in row["report_json"]
+
+
+def test_ai_assessment_error_handled_gracefully(monkeypatch):
+    app = create_app()
+    client = app.test_client()
+
+    def fail_ai(_target_url):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr("app.routes.home._run_ai_assessment", fail_ai)
+
+    response = client.post("/assessment", data={"target_url": "https://example.com", "assessment_type": "ai"})
+    assert response.status_code == 500
+    assert b"AI assessment failed" in response.data

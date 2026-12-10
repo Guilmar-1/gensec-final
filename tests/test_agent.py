@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from unittest.mock import AsyncMock
 
+import pytest
+
 import agent.easm_website_security_agent as agent_mod
 
 
@@ -67,14 +69,15 @@ def test_build_agent_configures_skill_and_mcp_server(monkeypatch):
     assert len(agent.registered) == 1
 
 
-def test_run_agent_passes_target_url_prompt(monkeypatch, capsys):
+@pytest.mark.asyncio
+async def test_run_agent_returns_generated_report(monkeypatch, capsys):
     dummy_agent = DummyFastAgent("easm-website-security")
     monkeypatch.setattr(agent_mod, "build_agent", lambda: dummy_agent)
 
-    exit_code = agent_mod.main(["https://example.com"])
+    result = await agent_mod.run_agent("https://example.com")
 
     captured = capsys.readouterr()
-    assert exit_code == 0
+    assert result == "agent response"
     assert "agent response" in captured.out
     assert dummy_agent.run_context.called_with["kwargs"] == {"environment": None}
     dummy_agent.run_context.app.send.assert_awaited_once()
