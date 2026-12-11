@@ -49,6 +49,7 @@ def start_assessment():
             nuclei_timeout=settings.nuclei_timeout,
             nvd_api_key=settings.nvd_api_key,
             allow_active_scan=settings.allow_active_scan,
+            allow_local_targets=settings.allow_local_targets,
         )
         result = service.assess(VulnerabilityAssessmentRequest(target_url=target_url))
         report_data = result.model_dump()
