@@ -159,3 +159,57 @@ def test_ai_assessment_error_handled_gracefully(monkeypatch):
     response = client.post("/assessment", data={"target_url": "https://example.com", "assessment_type": "ai"})
     assert response.status_code == 500
     assert b"AI assessment failed" in response.data
+
+
+def test_vulnerability_saved_report_status_matches_scan_status(monkeypatch):
+    app = create_app()
+    client = app.test_client()
+
+    class DummyNucleiResult:
+        error = None
+        findings = []
+        started_at = None
+        duration_seconds = 1.0
+        templates_loaded = 1
+        stderr = ""
+        exit_code = 0
+
+    class DummyAssessmentResult:
+        target_url = "https://example.com"
+        completed_at = "2026-01-01T00:00:00Z"
+        summary = {"critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0}
+        findings = []
+        scan_status = "Completed"
+
+        def model_dump(self):
+            return {
+                "target_url": self.target_url,
+                "completed_at": self.completed_at,
+                "summary": self.summary,
+                "findings": [],
+                "scan_status": self.scan_status,
+            }
+
+    class DummyService:
+        def __init__(self, **kwargs):
+            pass
+
+        def assess(self, request):
+            return DummyAssessmentResult()
+
+    monkeypatch.setattr("app.routes.home.VulnerabilityAssessmentService", DummyService)
+
+    response = client.post("/assessment", data={"target_url": "https://example.com", "assessment_type": "vulnerability"})
+    assert response.status_code == 200
+
+    with app.app_context():
+        from app.db.connection import get_db
+
+        db = get_db()
+        row = db.execute(
+            "SELECT id FROM assessments ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+
+    report_response = client.get(f"/assessment/{row['id']}")
+    assert report_response.status_code == 200
+    assert b"Status:</strong> completed" in report_response.data.lower() or b"Status: completed" in report_response.data
