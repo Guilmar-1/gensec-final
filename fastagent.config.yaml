@@ -1,0 +1,10 @@
+mcp:
+  servers:
+    website-security-server:
+      name: website-security-server
+      description: Passive website security assessment MCP server
+      transport: stdio
+      command: /home/gmoralesvela2023/final/.venv/bin/python
+      args:
+        - -m
+        - easm_mcp.servers.website_security_server

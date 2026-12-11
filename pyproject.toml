@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "A defensive security intelligence and asset assessment foundation."
 requires-python = ">=3.13"
 dependencies = [
+    "fast-agent-mcp>=0.10.81",
     "Flask>=3.0.0",
     "pydantic>=2.7.0",
     "pydantic-settings>=2.3.0",
@@ -19,3 +20,8 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
