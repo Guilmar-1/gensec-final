@@ -203,3 +203,100 @@ def test_vulnerability_saved_report_status_matches_scan_status(monkeypatch):
     assert report_response.status_code == 200
     assert b"Status:</strong> Completed" in report_response.data
     assert b"Status:</strong> Failed" not in report_response.data
+
+
+def test_vulnerability_prometheus_finding_is_saved_and_displayed(monkeypatch):
+    app = create_app()
+    client = app.test_client()
+
+    class DummySeverity:
+        value = "medium"
+
+    class DummyFinding:
+        finding_name = "Prometheus Metrics Exposure"
+        description = "Prometheus metrics are exposed publicly."
+        severity = DummySeverity()
+        remediation_recommendation = "Restrict access to the metrics endpoint."
+        affected_url = "http://127.0.0.1:3000/metrics"
+        template_id = "prometheus-metrics"
+        matcher_name = None
+        matcher_type = None
+        matched_at = "http://127.0.0.1:3000/metrics"
+        reference_urls = ["https://example.com/prometheus"]
+        cve_id = None
+        source = {"value": "nuclei"}
+        evidence = [
+            {"key": "cvss_score", "value": "5.3"},
+            {"key": "cwe_ids", "value": ["CWE-200"]},
+        ]
+
+    class DummyAssessmentResult:
+        target_url = "http://127.0.0.1:3000/"
+        completed_at = "2026-01-01T00:00:00Z"
+        summary = {"critical": 0, "high": 0, "medium": 1, "low": 0, "info": 0}
+        findings = [DummyFinding()]
+        scan_status = "Completed"
+        templates_loaded = 5280
+        duration_seconds = 327.0
+        error_message = None
+
+        def model_dump(self):
+            return {
+                "target_url": self.target_url,
+                "completed_at": self.completed_at,
+                "summary": self.summary,
+                "findings": [
+                    {
+                        "finding_name": "Prometheus Metrics Exposure",
+                        "description": "Prometheus metrics are exposed publicly.",
+                        "severity": {"value": "medium"},
+                        "remediation_recommendation": "Restrict access to the metrics endpoint.",
+                        "affected_url": "http://127.0.0.1:3000/metrics",
+                        "template_id": "prometheus-metrics",
+                        "matched_at": "http://127.0.0.1:3000/metrics",
+                        "reference_urls": ["https://example.com/prometheus"],
+                        "evidence": [
+                            {"key": "cvss_score", "value": "5.3"},
+                            {"key": "cwe_ids", "value": ["CWE-200"]},
+                        ],
+                    }
+                ],
+                "scan_status": self.scan_status,
+                "templates_loaded": self.templates_loaded,
+                "duration_seconds": self.duration_seconds,
+                "error_message": self.error_message,
+            }
+
+    class DummyService:
+        def __init__(self, **kwargs):
+            pass
+
+        def assess(self, request):
+            return DummyAssessmentResult()
+
+    monkeypatch.setattr("app.routes.home.VulnerabilityAssessmentService", DummyService)
+
+    response = client.post(
+        "/assessment",
+        data={"target_url": "http://127.0.0.1:3000/#/", "assessment_type": "vulnerability"},
+    )
+    assert response.status_code == 200
+
+    with app.app_context():
+        from app.db.connection import get_db
+
+        db = get_db()
+        row = db.execute(
+            "SELECT id, report_json FROM assessments ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+
+    assert "Prometheus Metrics Exposure" in row["report_json"]
+    assert "prometheus-metrics" in row["report_json"]
+    assert "5.3" in row["report_json"]
+    assert "CWE-200" in row["report_json"]
+
+    report_response = client.get(f"/assessment/{row['id']}")
+    assert report_response.status_code == 200
+    assert b"Prometheus Metrics Exposure" in report_response.data
+    assert b"medium" in report_response.data.lower()
+    assert b"Restrict access to the metrics endpoint." in report_response.data
