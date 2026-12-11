@@ -165,15 +165,6 @@ def test_vulnerability_saved_report_status_matches_scan_status(monkeypatch):
     app = create_app()
     client = app.test_client()
 
-    class DummyNucleiResult:
-        error = None
-        findings = []
-        started_at = None
-        duration_seconds = 1.0
-        templates_loaded = 1
-        stderr = ""
-        exit_code = 0
-
     class DummyAssessmentResult:
         target_url = "https://example.com"
         completed_at = "2026-01-01T00:00:00Z"
@@ -206,9 +197,7 @@ def test_vulnerability_saved_report_status_matches_scan_status(monkeypatch):
         from app.db.connection import get_db
 
         db = get_db()
-        row = db.execute(
-            "SELECT id FROM assessments ORDER BY id DESC LIMIT 1"
-        ).fetchone()
+        row = db.execute("SELECT id FROM assessments ORDER BY id DESC LIMIT 1").fetchone()
 
     report_response = client.get(f"/assessment/{row['id']}")
     assert report_response.status_code == 200
