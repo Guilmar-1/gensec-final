@@ -9,7 +9,7 @@
     <p><strong>Assessment ID:</strong> {{ report.id }}</p>
     <p><strong>Type:</strong> {{ report.assessment_type }}</p>
     <p><strong>Target:</strong> {{ report.target_url }}</p>
-    <p><strong>Status:</strong> {{ report.status }}</p>
+    <p><strong>Status:</strong> {{ report.status|capitalize }}</p>
     <p><strong>Created:</strong> {{ report.created_at }}</p>
 
     {% if report.assessment_type == "ai" and report.report_text %}
