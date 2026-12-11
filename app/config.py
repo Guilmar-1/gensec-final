@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     nuclei_timeout: float = Field(default=30.0, alias="NUCLEI_TIMEOUT")
     nvd_api_key: str = Field(default="", alias="NVD_API_KEY")
     allow_active_scan: bool = Field(default=False, alias="ALLOW_ACTIVE_SCAN")
+    allow_local_targets: bool = Field(default=False, alias="ALLOW_LOCAL_TARGETS")
 
     @field_validator("nuclei_templates", mode="before")
     @classmethod

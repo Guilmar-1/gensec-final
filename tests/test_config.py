@@ -20,6 +20,7 @@ def test_settings_defaults(monkeypatch):
     monkeypatch.delenv("NUCLEI_TIMEOUT", raising=False)
     monkeypatch.delenv("NVD_API_KEY", raising=False)
     monkeypatch.delenv("ALLOW_ACTIVE_SCAN", raising=False)
+    monkeypatch.delenv("ALLOW_LOCAL_TARGETS", raising=False)
 
     settings = Settings(_env_file=None)
     assert settings.app_name == "defensive-security-intelligence"
@@ -30,6 +31,7 @@ def test_settings_defaults(monkeypatch):
     assert settings.nuclei_timeout == 30.0
     assert settings.nvd_api_key == ""
     assert settings.allow_active_scan is False
+    assert settings.allow_local_targets is False
 
 
 def test_settings_env_overrides(monkeypatch):
@@ -39,6 +41,7 @@ def test_settings_env_overrides(monkeypatch):
     monkeypatch.setenv("NUCLEI_TIMEOUT", "45")
     monkeypatch.setenv("NVD_API_KEY", "nvd-secret")
     monkeypatch.setenv("ALLOW_ACTIVE_SCAN", "true")
+    monkeypatch.setenv("ALLOW_LOCAL_TARGETS", "true")
 
     settings = Settings(_env_file=None)
     assert settings.zap_api_base_url == "http://zap.example.com:8080"
@@ -47,3 +50,4 @@ def test_settings_env_overrides(monkeypatch):
     assert settings.nuclei_timeout == 45.0
     assert settings.nvd_api_key == "nvd-secret"
     assert settings.allow_active_scan is True
+    assert settings.allow_local_targets is True
