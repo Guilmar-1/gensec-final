@@ -201,4 +201,5 @@ def test_vulnerability_saved_report_status_matches_scan_status(monkeypatch):
 
     report_response = client.get(f"/assessment/{row['id']}")
     assert report_response.status_code == 200
-    assert b"Status:</strong> completed" in report_response.data.lower() or b"Status: completed" in report_response.data
+    assert b"Status:</strong> Completed" in report_response.data
+    assert b"Status:</strong> Failed" not in report_response.data

@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     nuclei_templates: Annotated[list[str], NoDecode] = Field(
         default_factory=list, alias="NUCLEI_TEMPLATES"
     )
-    nuclei_timeout: float = Field(default=300.0, alias="NUCLEI_TIMEOUT")
+    nuclei_timeout: float = Field(default=420.0, alias="NUCLEI_TIMEOUT")
     nvd_api_key: str = Field(default="", alias="NVD_API_KEY")
     allow_active_scan: bool = Field(default=False, alias="ALLOW_ACTIVE_SCAN")
     allow_local_targets: bool = Field(default=False, alias="ALLOW_LOCAL_TARGETS")

@@ -28,7 +28,7 @@ def test_settings_defaults(monkeypatch):
     assert settings.zap_api_base_url == "http://127.0.0.1:8080"
     assert settings.zap_api_key == ""
     assert settings.nuclei_templates == []
-    assert settings.nuclei_timeout == 30.0
+    assert settings.nuclei_timeout == 420.0
     assert settings.nvd_api_key == ""
     assert settings.allow_active_scan is False
     assert settings.allow_local_targets is False
