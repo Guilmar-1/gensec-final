@@ -79,11 +79,7 @@
             <p>Created: {{ item.created_at }}</p>
           </div>
           <div>
-            {% if item.assessment_type == 'vulnerability' %}
-              <a href="{{ url_for('vulnerability_assessment.vulnerability_scan_status', scan_id=item.id) }}">View report</a>
-            {% else %}
-              <a href="{{ url_for('home.view_assessment', assessment_id=item.id) }}">View report</a>
-            {% endif %}
+            <a href="{{ url_for('home.view_assessment', assessment_id=item.id) }}">View report</a>
           </div>
         </article>
       {% endfor %}

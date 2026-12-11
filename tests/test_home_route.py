@@ -60,6 +60,69 @@ def test_dashboard_submission_and_history(monkeypatch):
     assert b"Assessment History" in response.data
 
 
+def test_vulnerability_history_entry_links_to_saved_report(monkeypatch):
+    app = create_app()
+    client = app.test_client()
+
+    class DummyFinding:
+        finding_name = "Example Vulnerability"
+        description = "Example description"
+        severity = type("S", (), {"value": "high"})()
+        remediation_recommendation = "Apply a fix"
+
+    class DummyResult:
+        target_url = "https://example.com"
+        completed_at = "2026-01-01T00:00:00Z"
+        summary = {"critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0}
+        findings = [DummyFinding()]
+
+        def model_dump(self):
+            return {
+                "target_url": self.target_url,
+                "completed_at": self.completed_at,
+                "summary": self.summary,
+                "findings": [
+                    {
+                        "finding_name": "Example Vulnerability",
+                        "description": "Example description",
+                        "severity": {"value": "high"},
+                        "remediation_recommendation": "Apply a fix",
+                    }
+                ],
+            }
+
+    class DummyService:
+        def __init__(self, **kwargs):
+            pass
+
+        def assess(self, request):
+            return DummyResult()
+
+    monkeypatch.setattr("app.routes.home.VulnerabilityAssessmentService", DummyService)
+
+    response = client.post("/assessment", data={"target_url": "https://example.com", "assessment_type": "vulnerability"})
+    assert response.status_code == 200
+    assert b"View report" in response.data
+
+    with app.app_context():
+        from app.db.connection import get_db
+
+        db = get_db()
+        row = db.execute(
+            "SELECT id, assessment_type, target_url, report_json FROM assessments ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+
+    assert row["assessment_type"] == "vulnerability"
+    assert row["target_url"] == "https://example.com"
+    assert b'href="/assessment/' + str(row["id"]).encode() + b'"' in response.data
+
+    report_response = client.get(f"/assessment/{row['id']}")
+    assert report_response.status_code == 200
+    assert b"Assessment Report" in report_response.data
+    assert b"Example Vulnerability" in report_response.data
+    assert b"Apply a fix" in report_response.data
+
+
 def test_ai_assessment_submission_saves_and_displays_report(monkeypatch):
     app = create_app()
     client = app.test_client()
