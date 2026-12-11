@@ -57,7 +57,7 @@ class WebsiteSecurityAssessmentService:
                 AssessmentFinding(
                     check_name="base_fetch",
                     finding_description="Failed to fetch the target URL.",
-                    severity=Severity.ERROR,
+                    severity=Severity.HIGH,
                     evidence=[],
                     remediation_recommendation="Verify the target URL is reachable over HTTP or HTTPS.",
                     status=AssessmentStatus.ERROR,
